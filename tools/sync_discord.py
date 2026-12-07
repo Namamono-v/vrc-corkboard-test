@@ -59,6 +59,8 @@ def main():
     used.sort(key=lambda i: int(st["slots"][i]["msg"]), reverse=True)
     idx = {"v": 1, "n": len(used), "order": used,
            "size": [[st["slots"][i]["w"], st["slots"][i]["h"]] for i in used],
+           # 写真ごとの番号（ワールドは「枠と番号」が変わった写真だけ読み直す）
+           "id": [str(st["slots"][i]["msg"]) for i in used],
            "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if added: json.dump(idx, open(INDEX, "w"), separators=(",", ":"))
