@@ -1,0 +1,31 @@
+name: Discord から写真を取り込む
+on:
+  schedule:
+    - cron: "*/5 * * * *"     # 5 分おき（GitHub が混むと遅れる）
+  workflow_dispatch: {}        # 手で今すぐ動かす
+permissions:
+  contents: write
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow==11.*
+      - run: python tools/sync_discord.py
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      - name: 変わった時だけ保存して公開
+        run: |
+          git config user.name "corkboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "photos $(date -u +%H:%M)"
+          git push
